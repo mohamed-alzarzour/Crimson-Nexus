@@ -1,0 +1,23 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Eng. Mohamed Alzarzour"
+      }
+    ],
+    "Category": "Global Themes (Plasma 6)",
+    "Description": "Crimson Nexus complete dark cyber-crimson Plasma 6 theme ecosystem: Colors, Aurorae windows, Plasma panel & dialogs, Cursors, Icons, KSplash, and live HUD Wallpaper.",
+    "EnabledByDefault": true,
+    "Id": "Crimson-Nexus-Global",
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Crimson;Dark;Kubuntu;",
+    "License": "MIT",
+    "Name": "Crimson Nexus",
+    "ServiceTypes": [
+      "Plasma/LookAndFeel"
+    ],
+    "Version": "1.0",
+    "Website": "https://www.moha5o.me",
+    "X-Plasma-APIVersion": "2"
+  }
+}

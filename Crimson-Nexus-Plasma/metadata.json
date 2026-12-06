@@ -1,0 +1,17 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Eng. Mohamed Alzarzour"
+      }
+    ],
+    "Category": "",
+    "Description": "Crimson Nexus Plasma 6 obsidian & cyber-crimson desktop style",
+    "EnabledByDefault": true,
+    "Id": "Crimson-Nexus",
+    "License": "MIT",
+    "Name": "Crimson Nexus",
+    "Version": "1.0"
+  },
+  "X-Plasma-API": "5.0"
+}

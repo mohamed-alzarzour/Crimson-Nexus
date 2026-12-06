@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- Performance & Auto-Pause -->
+    <entry name="enableAnimations" type="Bool"><default>true</default></entry>
+    <entry name="pauseMode" type="Int"><default>1</default></entry>
+    <entry name="pauseSensors" type="Bool"><default>true</default></entry>
+    <entry name="sensorIntervalMs" type="Int"><default>1500</default></entry>
+
+    <!-- Visual Style & Scale -->
+    <entry name="accentColor" type="Color"><default>#ff2a4b</default></entry>
+    <entry name="bgColor" type="Color"><default>#050305</default></entry>
+    <entry name="hudIntensity" type="Int"><default>85</default></entry>
+    <entry name="uiScalePercent" type="Int"><default>100</default></entry>
+    <entry name="leftMarginPx" type="Int"><default>215</default></entry>
+    <entry name="rightMarginPx" type="Int"><default>62</default></entry>
+
+    <!-- Center Emblem & Hardware Rings -->
+    <entry name="logoStyle" type="Int"><default>0</default></entry>
+    <entry name="logoScalePercent" type="Int"><default>100</default></entry>
+    <entry name="customLogoPath" type="String"><default></default></entry>
+    <entry name="showTickDial" type="Bool"><default>true</default></entry>
+    <entry name="showCpuRing" type="Bool"><default>true</default></entry>
+    <entry name="showRamRing" type="Bool"><default>true</default></entry>
+    <entry name="showGpuRing" type="Bool"><default>true</default></entry>
+
+    <!-- Granular Per-Part Animation Controls -->
+    <entry name="animAuroraPulse" type="Bool"><default>true</default></entry>
+    <entry name="auroraSpeedSec" type="Int"><default>6</default></entry>
+    <entry name="animTickDial" type="Bool"><default>true</default></entry>
+    <entry name="dialSpeedSec" type="Int"><default>60</default></entry>
+    <entry name="animRadarBeacon" type="Bool"><default>true</default></entry>
+    <entry name="radarSpeedSec" type="Int"><default>12</default></entry>
+    <entry name="animAuraPulse" type="Bool"><default>true</default></entry>
+    <entry name="animLogoPulse" type="Bool"><default>true</default></entry>
+    <entry name="animBarEasing" type="Bool"><default>true</default></entry>
+    <entry name="animColonBlink" type="Bool"><default>true</default></entry>
+    <entry name="animNetGraph" type="Bool"><default>true</default></entry>
+    <entry name="showGrid" type="Bool"><default>true</default></entry>
+    <entry name="showAurora" type="Bool"><default>true</default></entry>
+    <entry name="showHorizonLines" type="Bool"><default>true</default></entry>
+    <entry name="showScanline" type="Bool"><default>true</default></entry>
+    <entry name="scanlineSpeedSec" type="Int"><default>8</default></entry>
+    <entry name="showParticles" type="Bool"><default>true</default></entry>
+    <entry name="particleCount" type="Int"><default>10</default></entry>
+    <entry name="particleSpeedSec" type="Int"><default>12</default></entry>
+
+    <!-- Hardware & System Modules (Independently Toggleable) -->
+    <entry name="showCpu" type="Bool"><default>true</default></entry>
+    <entry name="showCpuCores" type="Bool"><default>true</default></entry>
+    <entry name="showTemps" type="Bool"><default>true</default></entry>
+    <entry name="showRam" type="Bool"><default>true</default></entry>
+    <entry name="showGpu1" type="Bool"><default>true</default></entry>
+    <entry name="showGpu2" type="Bool"><default>true</default></entry>
+    <entry name="showDisk" type="Bool"><default>true</default></entry>
+    <entry name="showNetwork" type="Bool"><default>true</default></entry>
+    <entry name="showNetGraph" type="Bool"><default>true</default></entry>
+    <entry name="showClock" type="Bool"><default>true</default></entry>
+    <entry name="clock24Hour" type="Bool"><default>false</default></entry>
+    <entry name="showSeconds" type="Bool"><default>false</default></entry>
+    <entry name="showDate" type="Bool"><default>true</default></entry>
+    <entry name="showQuickSummary" type="Bool"><default>true</default></entry>
+    <entry name="showOsInfo" type="Bool"><default>true</default></entry>
+
+    <!-- Custom Text & Extra Sensor Slots -->
+    <entry name="osBrandOverride" type="String"><default>Kubuntu</default></entry>
+    <entry name="customText" type="String"><default></default></entry>
+    <entry name="custom1Enabled" type="Bool"><default>false</default></entry>
+    <entry name="custom1Label" type="String"><default>BAT</default></entry>
+    <entry name="custom1SensorId" type="String"><default>power/41167/chargePercentage</default></entry>
+    <entry name="custom2Enabled" type="Bool"><default>false</default></entry>
+    <entry name="custom2Label" type="String"><default>SWAP</default></entry>
+    <entry name="custom2SensorId" type="String"><default>memory/swap/usedPercent</default></entry>
+    <entry name="custom3Enabled" type="Bool"><default>false</default></entry>
+    <entry name="custom3Label" type="String"><default>LOAD</default></entry>
+    <entry name="custom3SensorId" type="String"><default>cpu/loadaverages/loadaverage1</default></entry>
+  </group>
+</kcfg>

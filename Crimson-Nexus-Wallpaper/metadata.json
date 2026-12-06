@@ -1,0 +1,25 @@
+{
+  "KPackageStructure": "Plasma/Wallpaper",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Crimson Nexus"
+      }
+    ],
+    "Category": "Wallpaper",
+    "Description": "Lightweight animated cyber-crimson Plasma 6 wallpaper with live system telemetry and automatic fullscreen/maximized pause",
+    "Icon": "preferences-desktop-wallpaper",
+    "Id": "Crimson-Nexus-Wallpaper",
+    "License": "MIT",
+    "Name": "Crimson Nexus",
+    "Version": "2.0"
+  },
+  "X-KDE-ParentApp": "org.kde.plasmashell",
+  "X-KDE-PluginInfo-Category": "Wallpaper",
+  "X-KDE-PluginInfo-ConfigurationFile": "ui/config.qml",
+  "X-KDE-PluginInfo-HasConfiguration": true,
+  "X-KDE-PluginInfo-Name": "Crimson-Nexus-Wallpaper",
+  "X-Plasma-API": "org.kde.plasma.wallpaper",
+  "X-Plasma-API-Version": 2.0,
+  "X-Plasma-MainScript": "ui/main.qml"
+}

@@ -1,0 +1,325 @@
+# Crimson Nexus Boot Splash & LUKS2 Decryption Gate
+# Author: Eng. Mohamed Alzarzour (https://www.moha5o.me)
+
+Window.SetBackgroundTopColor(0.02, 0.012, 0.02);
+Window.SetBackgroundBottomColor(0.02, 0.012, 0.02);
+
+SHOW_OWNER_BADGE = 1;
+SHOW_FOOTER = 1;
+SHOW_SCANLINE = 1;
+SHOW_PROGRESS_BAR = 1;
+
+# Screen metrics
+screen.x = Window.GetX();
+screen.y = Window.GetY();
+screen.w = Window.GetWidth(0);
+screen.h = Window.GetHeight(0);
+screen.half.w = screen.w / 2;
+screen.half.h = screen.h / 2;
+
+center_x = screen.x + screen.half.w;
+core_y = screen.y + Math.Int(screen.h * 0.375);
+bar_y = screen.y + Math.Int(screen.h * 0.70);
+status_y = screen.y + Math.Int(screen.h * 0.755);
+pw_y = screen.y + Math.Int(screen.h * 0.645);
+
+# Cover-scale atmospheric Crimson-Nexus background
+bg_raw = Image("bg.png");
+bg_sx = screen.w / bg_raw.GetWidth();
+bg_sy = screen.h / bg_raw.GetHeight();
+bg_factor = bg_sx;
+if (bg_sy > bg_sx) bg_factor = bg_sy;
+bg_scaled = bg_raw.Scale(Math.Int(bg_raw.GetWidth() * bg_factor), Math.Int(bg_raw.GetHeight() * bg_factor));
+bg_sprite = Sprite(bg_scaled);
+bg_sprite.SetPosition(center_x - bg_scaled.GetWidth() / 2, screen.y + screen.half.h - bg_scaled.GetHeight() / 2, 0);
+
+# Top-left owner badge + static QR card (top-right LUKS text removed)
+hud_tl_img = Image("hud-topleft.png");
+hud_tl_sprite = Sprite(hud_tl_img);
+hud_tl_sprite.SetPosition(screen.x + 28, screen.y + 22, 10);
+hud_tl_sprite.SetOpacity(0);
+
+scan_raw = Image("scanline.png");
+scan_img = scan_raw.Scale(screen.w, scan_raw.GetHeight());
+scan_h = scan_img.GetHeight();
+scan_sprite = Sprite(scan_img);
+scan_sprite.SetPosition(screen.x, screen.y - scan_h, 5);
+scan_sprite.SetOpacity(0.85);
+
+hud_foot_img = Image("hud-footer.png");
+hud_foot_sprite = Sprite(hud_foot_img);
+hud_foot_sprite.SetPosition(center_x - hud_foot_img.GetWidth() / 2, screen.y + screen.h - 36, 10);
+hud_foot_sprite.SetOpacity(0);
+
+# Preload 60 orbital HUD frames
+ORBIT_FRAMES = 60;
+for (i = 0; i < ORBIT_FRAMES; i++) {
+    if (i < 10)
+        orbit_img[i] = Image("orbit-0" + i + ".png");
+    else
+        orbit_img[i] = Image("orbit-" + i + ".png");
+}
+orbit_w = orbit_img[0].GetWidth();
+orbit_h = orbit_img[0].GetHeight();
+orbit_sprite = Sprite(orbit_img[0]);
+orbit_sprite.SetPosition(center_x - orbit_w / 2, core_y - orbit_h / 2, 15);
+orbit_sprite.SetOpacity(0);
+
+# Crimson MOHA5o emblem
+emblem_img = Image("emblem.png");
+emblem_w = emblem_img.GetWidth();
+emblem_h = emblem_img.GetHeight();
+emblem_sprite = Sprite(emblem_img);
+emblem_sprite.SetPosition(center_x - emblem_w / 2, core_y - emblem_h / 2 + 5, 25);
+emblem_sprite.SetOpacity(0);
+
+# Preload 30 segmented cyber progress bar frames
+BAR_FRAMES = 30;
+for (i = 0; i < BAR_FRAMES; i++) {
+    if (i < 10)
+        bar_img[i] = Image("bar-0" + i + ".png");
+    else
+        bar_img[i] = Image("bar-" + i + ".png");
+}
+bar_w = bar_img[0].GetWidth();
+bar_sprite = Sprite(bar_img[0]);
+bar_sprite.SetPosition(center_x - bar_w / 2, bar_y, 30);
+bar_sprite.SetOpacity(0);
+
+# Status caption sprite
+status_boot_img = Image("status-boot.png");
+status_decrypt_img = Image("status-decrypt.png");
+status_shutdown_img = Image("status-shutdown.png");
+
+mode_name = Plymouth.GetMode();
+active_status_img = status_boot_img;
+if (mode_name == "shutdown" || mode_name == "reboot")
+    active_status_img = status_shutdown_img;
+
+status_sprite = Sprite(active_status_img);
+status_sprite.SetPosition(center_x - active_status_img.GetWidth() / 2, status_y, 30);
+status_sprite.SetOpacity(0);
+
+# LUKS Password Modal UI
+pw_card_img = Image("pw-card.png");
+pw_w = pw_card_img.GetWidth();
+pw_x = center_x - pw_w / 2;
+pw_card_sprite = Sprite(pw_card_img);
+pw_card_sprite.SetPosition(pw_x, pw_y, 40);
+pw_card_sprite.SetOpacity(0);
+
+bullet_img = Image("bullet.png");
+MAX_BULLETS = 24;
+BULLET_STEP = 16;
+INPUT_LEFT = pw_x + 42;
+INPUT_Y = pw_y + 81;
+
+for (i = 0; i < MAX_BULLETS; i++) {
+    bullet_sprites[i] = Sprite(bullet_img);
+    bullet_sprites[i].SetPosition(INPUT_LEFT + i * BULLET_STEP, INPUT_Y, 55);
+    bullet_sprites[i].SetOpacity(0);
+}
+
+cursor_img = Image("cursor.png");
+cursor_sprite = Sprite(cursor_img);
+cursor_sprite.SetPosition(INPUT_LEFT, INPUT_Y - 1, 56);
+cursor_sprite.SetOpacity(0);
+
+# Dynamic question / message sprites
+question_sprite = Sprite();
+answer_sprite = Sprite();
+msg_sprite = Sprite();
+
+# Animation state
+state.mode = "boot";
+state.unlocked_once = 0;
+state.decrypt_shown = 0;
+tick = 0;
+intro_tick = 0;
+INTRO_LEN = 20;
+
+fun hide_password_ui() {
+    pw_card_sprite.SetOpacity(0);
+    cursor_sprite.SetOpacity(0);
+    for (i = 0; i < MAX_BULLETS; i++)
+        bullet_sprites[i].SetOpacity(0);
+    question_sprite.SetOpacity(0);
+    answer_sprite.SetOpacity(0);
+}
+
+fun refresh_callback() {
+    # Orbit continues rotating smoothly in all modes
+    orbit_idx = Math.Int(tick * 0.85) % ORBIT_FRAMES;
+
+    if (intro_tick < INTRO_LEN) {
+        t = intro_tick / INTRO_LEN;
+        inv = 1.0 - t;
+        ease = 1.0 - inv * inv * inv;
+        zoom = 0.84 + 0.16 * ease;
+
+        scaled_orbit = orbit_img[orbit_idx].Scale(Math.Int(orbit_w * zoom), Math.Int(orbit_h * zoom));
+        orbit_sprite.SetImage(scaled_orbit);
+        orbit_sprite.SetPosition(center_x - scaled_orbit.GetWidth() / 2, core_y - scaled_orbit.GetHeight() / 2, 15);
+        orbit_sprite.SetOpacity(ease);
+
+        scaled_emb = emblem_img.Scale(Math.Int(emblem_w * zoom), Math.Int(emblem_h * zoom));
+        emblem_sprite.SetImage(scaled_emb);
+        emblem_sprite.SetPosition(center_x - scaled_emb.GetWidth() / 2, core_y - scaled_emb.GetHeight() / 2 + Math.Int(5 * zoom), 25);
+        emblem_sprite.SetOpacity(ease);
+
+        hud_tl_sprite.SetOpacity(SHOW_OWNER_BADGE ? ease : 0);
+        hud_foot_sprite.SetOpacity(SHOW_FOOTER ? ease : 0);
+
+        if (state.mode == "boot") {
+            bar_sprite.SetOpacity(SHOW_PROGRESS_BAR ? ease : 0);
+            status_sprite.SetOpacity(ease);
+        }
+        intro_tick++;
+    } else {
+        if (intro_tick == INTRO_LEN) {
+            emblem_sprite.SetImage(emblem_img);
+            emblem_sprite.SetPosition(center_x - emblem_w / 2, core_y - emblem_h / 2 + 5, 25);
+            orbit_sprite.SetPosition(center_x - orbit_w / 2, core_y - orbit_h / 2, 15);
+            orbit_sprite.SetOpacity(1);
+            emblem_sprite.SetOpacity(1);
+            hud_tl_sprite.SetOpacity(SHOW_OWNER_BADGE ? 1 : 0);
+            hud_foot_sprite.SetOpacity(SHOW_FOOTER ? 1 : 0);
+            intro_tick++;
+        }
+        orbit_sprite.SetImage(orbit_img[orbit_idx]);
+    }
+
+    if (SHOW_SCANLINE) {
+        scan_cycle = tick % 240;
+        if (scan_cycle < 140) {
+            scan_y = screen.y - scan_h + Math.Int((scan_cycle / 140.0) * (screen.h + scan_h));
+            scan_sprite.SetPosition(screen.x, scan_y, 5);
+            scan_sprite.SetOpacity(0.85);
+        } else {
+            scan_sprite.SetOpacity(0);
+        }
+    } else {
+        scan_sprite.SetOpacity(0);
+    }
+
+    if (state.mode == "boot") {
+        bar_idx = Math.Int(tick * 0.75) % BAR_FRAMES;
+        bar_sprite.SetImage(bar_img[bar_idx]);
+        if (intro_tick > INTRO_LEN) {
+            bar_sprite.SetOpacity(SHOW_PROGRESS_BAR ? 1 : 0);
+            status_sprite.SetOpacity(1);
+        }
+    } else if (state.mode == "password") {
+        pulse = 0.25 + 0.75 * Math.Abs(Math.Sin(tick * 0.14));
+        cursor_sprite.SetOpacity(pulse);
+    }
+
+    tick++;
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# Boot progress callback (keeps segmented bar animated and updates decrypt status near end)
+fun progress_callback(duration, progress) {
+    if (progress > 0.85 && state.unlocked_once == 1 && state.decrypt_shown == 0) {
+        state.decrypt_shown = 1;
+        status_sprite.SetImage(status_decrypt_img);
+    }
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+# LUKS2 Password Prompt Callback
+fun DisplayPasswordCallback(prompt, bulletCount) {
+    state.mode = "password";
+    state.unlocked_once = 1;
+
+    bar_sprite.SetOpacity(0);
+    status_sprite.SetOpacity(0);
+    question_sprite.SetOpacity(0);
+    answer_sprite.SetOpacity(0);
+
+    pw_card_sprite.SetOpacity(1);
+
+    shown = bulletCount;
+    if (shown < 0) shown = 0;
+    if (shown > MAX_BULLETS) shown = MAX_BULLETS;
+
+    for (i = 0; i < MAX_BULLETS; i++) {
+        if (i < shown)
+            bullet_sprites[i].SetOpacity(1);
+        else
+            bullet_sprites[i].SetOpacity(0);
+    }
+
+    cursor_sprite.SetPosition(INPUT_LEFT + shown * BULLET_STEP, INPUT_Y - 1, 56);
+    cursor_sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayPasswordFunction(DisplayPasswordCallback);
+
+# Generic Question Callback (rendered inside the same Crimson Nexus card)
+fun DisplayQuestionCallback(prompt, entry) {
+    state.mode = "question";
+    bar_sprite.SetOpacity(0);
+    status_sprite.SetOpacity(0);
+    for (i = 0; i < MAX_BULLETS; i++)
+        bullet_sprites[i].SetOpacity(0);
+    cursor_sprite.SetOpacity(0);
+
+    pw_card_sprite.SetOpacity(1);
+
+    if (prompt != NULL && prompt != "") {
+        q_img = Image.Text(prompt, 0.96, 0.93, 0.94, 1.0, "monospace 10", "center");
+        max_q_w = screen.w - 80;
+        if (q_img.GetWidth() > max_q_w && max_q_w > 0) {
+            scale_q = max_q_w / q_img.GetWidth();
+            q_img = q_img.Scale(max_q_w, Math.Int(q_img.GetHeight() * scale_q));
+        }
+        question_sprite.SetImage(q_img);
+        question_sprite.SetPosition(center_x - q_img.GetWidth() / 2, pw_y + 166, 55);
+        question_sprite.SetOpacity(1);
+    }
+
+    shown_entry = entry;
+    if (shown_entry == NULL || shown_entry == "")
+        shown_entry = "_";
+    a_img = Image.Text(shown_entry, 0.96, 0.93, 0.94, 1.0, "monospace 11", "left");
+    answer_sprite.SetImage(a_img);
+    answer_sprite.SetPosition(INPUT_LEFT, INPUT_Y - 2, 55);
+    answer_sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayQuestionFunction(DisplayQuestionCallback);
+
+# Return to Boot / Decrypting Animation after password entry
+fun DisplayNormalCallback() {
+    state.mode = "boot";
+    hide_password_ui();
+    msg_sprite.SetOpacity(0);
+
+    if (state.unlocked_once == 1) {
+        status_sprite.SetImage(status_decrypt_img);
+    } else {
+        status_sprite.SetImage(active_status_img);
+    }
+    bar_sprite.SetOpacity(SHOW_PROGRESS_BAR ? 1 : 0);
+    status_sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayNormalFunction(DisplayNormalCallback);
+
+# System / Error Messages (always positioned cleanly BELOW the password box)
+fun MessageCallback(text) {
+    if (text == NULL || text == "") {
+        msg_sprite.SetOpacity(0);
+        return;
+    }
+    msg_img = Image.Text(text, 1.0, 0.67, 0.20, 1.0, "monospace 10", "center");
+    max_msg_w = screen.w - 80;
+    if (msg_img.GetWidth() > max_msg_w && max_msg_w > 0) {
+        scale_m = max_msg_w / msg_img.GetWidth();
+        msg_img = msg_img.Scale(max_msg_w, Math.Int(msg_img.GetHeight() * scale_m));
+    }
+    msg_sprite.SetImage(msg_img);
+    msg_y = pw_y + 166;
+    msg_sprite.SetPosition(center_x - msg_img.GetWidth() / 2, msg_y, 60);
+    msg_sprite.SetOpacity(1);
+}
+Plymouth.SetMessageFunction(MessageCallback);

@@ -1,0 +1,64 @@
+{
+  "identity": {
+    "owner_name": "Eng. Mohamed Alzarzour",
+    "owner_title": "Computer Engineer",
+    "website_url": "https://www.moha5o.me",
+    "qr_url": "https://www.moha5o.me",
+    "show_qr": true,
+    "show_owner_badge": true,
+    "footer_text": "CRIMSON NEXUS   //   MOHA5o.ME"
+  },
+  "assets": {
+    "owner_logo": "Crimson-Nexus-SDDM/assets/m-logo-crimson.png",
+    "center_emblem": "Crimson-Nexus-Wallpaper/contents/assets/m-logo-kde-crimson.png",
+    "qr_svg": "Crimson-Nexus-SDDM/assets/moha5o-qr.svg"
+  },
+  "colors": {
+    "accent": "#ff2a4b",
+    "accent_soft": "#ff6b81",
+    "accent_rose": "#ff8599",
+    "selection_bg": "#b81632",
+    "window_bg": "#0e090c",
+    "view_bg": "#0b0709",
+    "button_bg": "#1c1015",
+    "tooltip_bg": "#180e13",
+    "text_primary": "#f4eef0",
+    "text_secondary": "#ad9197"
+  },
+  "sddm": {
+    "clock_24h": false,
+    "enable_effects": true,
+    "show_orbit_rings": true,
+    "show_scanlines": true,
+    "show_telemetry_strip": true,
+    "idle_clock_seconds": 10,
+    "screensaver_seconds": 60,
+    "idle_hint_text": "IDLE // MOVE MOUSE TO LOGIN",
+    "awaiting_text": "AWAITING CREDENTIALS"
+  },
+  "boot_splash": {
+    "show_owner_badge": true,
+    "show_footer": true,
+    "show_scanline": true,
+    "show_progress_bar": true,
+    "rebuild_images": false
+  },
+  "wallpaper": {
+    "os_brand_override": "Kubuntu",
+    "custom_logo_path": "",
+    "left_margin_px": 215,
+    "right_margin_px": 62
+  },
+  "desktop": {
+    "aurorae_left_buttons": "XIA",
+    "aurorae_right_buttons": "",
+    "aurorae_button_size": 15,
+    "cursor_arrow_style": "oxygen",
+    "scrollbar_size": 4,
+    "splash_title": "CRIMSON NEXUS   //   PLASMA DESKTOP",
+    "splash_show_grid": true,
+    "splash_show_orbit_rings": true,
+    "splash_show_progress_bar": true,
+    "splash_logo_size": 146
+  }
+}

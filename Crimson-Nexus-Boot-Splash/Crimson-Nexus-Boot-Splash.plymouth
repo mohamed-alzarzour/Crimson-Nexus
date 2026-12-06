@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=Crimson Nexus Boot Splash
+Description=Crimson Nexus Boot Splash — Eng. Mohamed Alzarzour
+Comment=Crimson Nexus Boot Splash by Eng. Mohamed Alzarzour (@moha5o)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/Crimson-Nexus-Boot-Splash
+ScriptFile=/usr/share/plymouth/themes/Crimson-Nexus-Boot-Splash/Crimson-Nexus-Boot-Splash.script

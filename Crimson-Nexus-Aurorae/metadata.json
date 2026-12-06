@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Eng. Mohamed Alzarzour"
+      }
+    ],
+    "Category": "",
+    "Dependencies": [],
+    "EnabledByDefault": true,
+    "Id": "Crimson-Nexus-Aurorae",
+    "License": "MIT",
+    "Name": "Crimson Nexus",
+    "Version": "1.1"
+  }
+}

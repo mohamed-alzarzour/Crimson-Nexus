@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=Crimson Nexus
+Description=High-precision cyber-crimson animated SDDM greeter with orbital HUD gauges, zoom transitions, and live telemetry
+Author=Eng. Mohamed Alzarzour
+License=MIT
+Type=sddm-theme
+Version=1.0
+Website=https://www.moha5o.me
+Screenshot=assets/crimson-nexus-preview.png
+Icon=assets/m-logo-crimson.png
+MainScript=Main.qml
+Theme-Id=crimson-nexus
+Theme-API=2.0
+QtVersion=6
+ConfigFile=theme.conf
