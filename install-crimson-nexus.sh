@@ -118,8 +118,9 @@ else
     kpackagetool6 -t Plasma/LookAndFeel -i "$ROOT_DIR/Crimson-Nexus-Global"
 fi
 
-echo "Clearing cached theme SVGs and applying Crimson Nexus to active KDE Plasma 6 session..."
+echo "Clearing cached theme SVGs & QML cache and applying Crimson Nexus to active KDE Plasma 6 session..."
 rm -f "$HOME/.cache/plasma_theme_Crimson-Nexus"*.kcache "$HOME/.cache/icon-cache.kcache"
+rm -rf "$HOME/.cache/plasmashell/qmlcache"
 
 plasma-apply-colorscheme CrimsonNexus
 plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true

@@ -1,7 +1,7 @@
 /*
  * Crimson Nexus Live Wallpaper — Plasma 6 (KPackage)
- * Modular, hardware-integrated cyber-crimson wallpaper with granular animation toggles,
- * dual-GPU + 8-core support, overall thermal sensors, custom sensors, and fullscreen auto-pause.
+ * Modular, hardware-integrated cyber-crimson wallpaper with customizable positions/sizes,
+ * selectable orbital ring metrics, custom logo/backdrop controls, and fullscreen auto-pause.
  */
 
 import QtQuick
@@ -22,19 +22,69 @@ WallpaperItem {
     // Visual Style & Scale
     readonly property color accent: root.configuration && root.configuration.accentColor !== undefined ? root.configuration.accentColor : "#ff2a4b"
     readonly property color bgBase: root.configuration && root.configuration.bgColor !== undefined ? root.configuration.bgColor : "#050305"
+    readonly property color textPrimary: root.configuration && root.configuration.textPrimaryColor !== undefined ? root.configuration.textPrimaryColor : "#f4eef0"
+    readonly property color textSecondary: root.configuration && root.configuration.textSecondaryColor !== undefined ? root.configuration.textSecondaryColor : "#ad9197"
     readonly property real hudAlpha: (root.configuration && root.configuration.hudIntensity !== undefined ? Number(root.configuration.hudIntensity) : 85) / 100.0
     readonly property real uiScale: (root.configuration && root.configuration.uiScalePercent !== undefined ? Number(root.configuration.uiScalePercent) : 100) / 100.0
-    readonly property int leftMarginPx: Math.max(40, root.configuration && root.configuration.leftMarginPx !== undefined ? Number(root.configuration.leftMarginPx) : 215)
-    readonly property int rightMarginPx: Math.max(40, root.configuration && root.configuration.rightMarginPx !== undefined ? Number(root.configuration.rightMarginPx) : 62)
+    readonly property int leftMarginPx: Math.max(20, root.configuration && root.configuration.leftMarginPx !== undefined ? Number(root.configuration.leftMarginPx) : 215)
+    readonly property int rightMarginPx: Math.max(20, root.configuration && root.configuration.rightMarginPx !== undefined ? Number(root.configuration.rightMarginPx) : 62)
 
-    // Center Emblem & Rings
+    // Layout Slots, Offsets & Sizes
+    readonly property int centerSlot: root.configuration && root.configuration.centerSlot !== undefined ? Number(root.configuration.centerSlot) : 0
+    readonly property int centerOffsetX: root.configuration && root.configuration.centerOffsetX !== undefined ? Number(root.configuration.centerOffsetX) : 0
+    readonly property int centerOffsetY: root.configuration && root.configuration.centerOffsetY !== undefined ? Number(root.configuration.centerOffsetY) : 0
+    readonly property real centerScale: (root.configuration && root.configuration.centerScalePercent !== undefined ? Number(root.configuration.centerScalePercent) : 100) / 100.0
+    readonly property int wing1Slot: root.configuration && root.configuration.wing1Slot !== undefined ? Number(root.configuration.wing1Slot) : 0
+    readonly property int wing1OffsetX: root.configuration && root.configuration.wing1OffsetX !== undefined ? Number(root.configuration.wing1OffsetX) : 0
+    readonly property int wing1OffsetY: root.configuration && root.configuration.wing1OffsetY !== undefined ? Number(root.configuration.wing1OffsetY) : 0
+    readonly property real wing1Scale: (root.configuration && root.configuration.wing1ScalePercent !== undefined ? Number(root.configuration.wing1ScalePercent) : 100) / 100.0
+    readonly property int wing1WidthPx: root.configuration && root.configuration.wing1WidthPx !== undefined ? Number(root.configuration.wing1WidthPx) : 0
+    readonly property int cpuCoreBarsCount: root.configuration && root.configuration.cpuCoreBarsCount !== undefined ? Number(root.configuration.cpuCoreBarsCount) : 8
+    readonly property int wing2Slot: root.configuration && root.configuration.wing2Slot !== undefined ? Number(root.configuration.wing2Slot) : 1
+    readonly property int wing2OffsetX: root.configuration && root.configuration.wing2OffsetX !== undefined ? Number(root.configuration.wing2OffsetX) : 0
+    readonly property int wing2OffsetY: root.configuration && root.configuration.wing2OffsetY !== undefined ? Number(root.configuration.wing2OffsetY) : 0
+    readonly property real wing2Scale: (root.configuration && root.configuration.wing2ScalePercent !== undefined ? Number(root.configuration.wing2ScalePercent) : 100) / 100.0
+    readonly property int wing2WidthPx: root.configuration && root.configuration.wing2WidthPx !== undefined ? Number(root.configuration.wing2WidthPx) : 0
+    readonly property int clockSlot: root.configuration && root.configuration.clockSlot !== undefined ? Number(root.configuration.clockSlot) : 0
+    readonly property int clockOffsetX: root.configuration && root.configuration.clockOffsetX !== undefined ? Number(root.configuration.clockOffsetX) : 0
+    readonly property int clockOffsetY: root.configuration && root.configuration.clockOffsetY !== undefined ? Number(root.configuration.clockOffsetY) : 0
+    readonly property real clockScale: (root.configuration && root.configuration.clockScalePercent !== undefined ? Number(root.configuration.clockScalePercent) : 100) / 100.0
+
+    // Center Emblem & Logo Backdrop Circle
     readonly property int logoStyle: root.configuration && root.configuration.logoStyle !== undefined ? Number(root.configuration.logoStyle) : 0
     readonly property real logoScale: (root.configuration && root.configuration.logoScalePercent !== undefined ? Number(root.configuration.logoScalePercent) : 100) / 100.0
+    readonly property real logoOpacity: (root.configuration && root.configuration.logoOpacityPercent !== undefined ? Number(root.configuration.logoOpacityPercent) : 100) / 100.0
+    readonly property int logoOffsetX: root.configuration && root.configuration.logoOffsetX !== undefined ? Number(root.configuration.logoOffsetX) : 0
+    readonly property int logoOffsetY: root.configuration && root.configuration.logoOffsetY !== undefined ? Number(root.configuration.logoOffsetY) : 0
     readonly property string customLogoPath: root.configuration && root.configuration.customLogoPath !== undefined ? String(root.configuration.customLogoPath) : ""
+    readonly property bool showCoreAura: root.configuration && root.configuration.showCoreAura !== undefined ? Boolean(root.configuration.showCoreAura) : true
+    readonly property bool coreAuraUseAccent: root.configuration && root.configuration.coreAuraUseAccent !== undefined ? Boolean(root.configuration.coreAuraUseAccent) : true
+    readonly property color coreAuraColor: root.configuration && root.configuration.coreAuraColor !== undefined ? root.configuration.coreAuraColor : "#ff2a4b"
+    readonly property real coreAuraSizeScale: (root.configuration && root.configuration.coreAuraSizePercent !== undefined ? Number(root.configuration.coreAuraSizePercent) : 100) / 100.0
+    readonly property real coreAuraOpacityScale: (root.configuration && root.configuration.coreAuraOpacityPercent !== undefined ? Number(root.configuration.coreAuraOpacityPercent) : 100) / 100.0
+
+    // Customizable Orbital Rings & Dial
     readonly property bool showTickDial: root.configuration && root.configuration.showTickDial !== undefined ? Boolean(root.configuration.showTickDial) : true
+    readonly property real ringsScale: (root.configuration && root.configuration.ringsScalePercent !== undefined ? Number(root.configuration.ringsScalePercent) : 100) / 100.0
+    readonly property int ringsSpinSpeedMs: Math.max(4, root.configuration && root.configuration.ringsSpinSpeedSec !== undefined ? Number(root.configuration.ringsSpinSpeedSec) : 24) * 1000
     readonly property bool showCpuRing: root.configuration && root.configuration.showCpuRing !== undefined ? Boolean(root.configuration.showCpuRing) : true
+    readonly property int ring1Metric: root.configuration && root.configuration.ring1Metric !== undefined ? Number(root.configuration.ring1Metric) : 0
+    readonly property real ring1Thickness: Math.max(0.5, root.configuration && root.configuration.ring1Thickness !== undefined ? Number(root.configuration.ring1Thickness) : 3.5)
+    readonly property bool ring1Spin: root.configuration && root.configuration.ring1Spin !== undefined ? Boolean(root.configuration.ring1Spin) : false
+    readonly property bool ring1UseCustomColor: root.configuration && root.configuration.ring1UseCustomColor !== undefined ? Boolean(root.configuration.ring1UseCustomColor) : false
+    readonly property color ring1Color: root.configuration && root.configuration.ring1Color !== undefined ? root.configuration.ring1Color : "#ff2a4b"
     readonly property bool showRamRing: root.configuration && root.configuration.showRamRing !== undefined ? Boolean(root.configuration.showRamRing) : true
+    readonly property int ring2Metric: root.configuration && root.configuration.ring2Metric !== undefined ? Number(root.configuration.ring2Metric) : 1
+    readonly property real ring2Thickness: Math.max(0.5, root.configuration && root.configuration.ring2Thickness !== undefined ? Number(root.configuration.ring2Thickness) : 2.5)
+    readonly property bool ring2Spin: root.configuration && root.configuration.ring2Spin !== undefined ? Boolean(root.configuration.ring2Spin) : false
+    readonly property bool ring2UseCustomColor: root.configuration && root.configuration.ring2UseCustomColor !== undefined ? Boolean(root.configuration.ring2UseCustomColor) : false
+    readonly property color ring2Color: root.configuration && root.configuration.ring2Color !== undefined ? root.configuration.ring2Color : "#ff6b81"
     readonly property bool showGpuRing: root.configuration && root.configuration.showGpuRing !== undefined ? Boolean(root.configuration.showGpuRing) : true
+    readonly property int ring3Metric: root.configuration && root.configuration.ring3Metric !== undefined ? Number(root.configuration.ring3Metric) : 2
+    readonly property real ring3Thickness: Math.max(0.5, root.configuration && root.configuration.ring3Thickness !== undefined ? Number(root.configuration.ring3Thickness) : 2.0)
+    readonly property bool ring3Spin: root.configuration && root.configuration.ring3Spin !== undefined ? Boolean(root.configuration.ring3Spin) : false
+    readonly property bool ring3UseCustomColor: root.configuration && root.configuration.ring3UseCustomColor !== undefined ? Boolean(root.configuration.ring3UseCustomColor) : false
+    readonly property color ring3Color: root.configuration && root.configuration.ring3Color !== undefined ? root.configuration.ring3Color : "#ff8599"
 
     // Granular Per-Part Animations
     readonly property bool showAurora: root.configuration && root.configuration.showAurora !== undefined ? Boolean(root.configuration.showAurora) : true
@@ -87,28 +137,38 @@ WallpaperItem {
     readonly property string custom3Label: root.configuration && root.configuration.custom3Label !== undefined ? String(root.configuration.custom3Label) : "LOAD"
     readonly property string custom3SensorId: root.configuration && root.configuration.custom3SensorId !== undefined ? String(root.configuration.custom3SensorId) : "cpu/loadaverages/loadaverage1"
 
+    // Layout geometry
     readonly property bool compact: width < 960 || height < 620
-    readonly property bool anyCenterVisible: logoStyle !== 2 || showTickDial || showCpuRing || showRamRing || showGpuRing || animRadarBeacon
-    readonly property real reactorY: anyCenterVisible
-                                   ? (compact ? height * 0.42 : height * 0.43)
-                                   : height * 0.46
+    readonly property bool anyCenterVisible: logoStyle !== 2 || showCoreAura || showTickDial || showCpuRing || showRamRing || showGpuRing || animRadarBeacon
+    readonly property real reactorBaseSize: (compact ? Math.min(width * 0.72, 320) : 440) * uiScale * centerScale
+    readonly property real baseCenterX: {
+        if (centerSlot === 4) return Math.max(leftMarginPx + reactorBaseSize / 2, width * 0.30)
+        if (centerSlot === 5) return Math.min(width - rightMarginPx - reactorBaseSize / 2, width * 0.70)
+        return width * 0.5
+    }
+    readonly property real baseCenterY: {
+        if (centerSlot === 1) return height * 0.50
+        if (centerSlot === 2) return height * 0.30
+        if (centerSlot === 3) return height * 0.60
+        if (centerSlot === 4 || centerSlot === 5) return height * 0.46
+        return anyCenterVisible ? (compact ? height * 0.42 : height * 0.43) : height * 0.46
+    }
+    readonly property real reactorCenterX: baseCenterX + width * (centerOffsetX / 100.0)
+    readonly property real reactorCenterY: baseCenterY + height * (centerOffsetY / 100.0)
+    readonly property real reactorY: reactorCenterY
 
-    // Accent hint for Plasma
     accentColor: accent
 
-    // Derived Crimson Nexus palette
+    // Derived palette
     readonly property color accentSoft: Qt.lighter(accent, 1.28)
     readonly property color accentRose: Qt.lighter(accent, 1.48)
     readonly property color accentDim: Qt.rgba(accent.r * 0.45, accent.g * 0.45, accent.b * 0.45, 0.7)
     readonly property color panelWashTop: Qt.rgba(accent.r * 0.14 + 0.04, accent.g * 0.08 + 0.015, accent.b * 0.10 + 0.02, 0.85)
     readonly property color panelWashMid: Qt.rgba(accent.r * 0.07 + 0.02, accent.g * 0.04 + 0.008, accent.b * 0.05 + 0.01, 0.6)
     readonly property color auroraGlow: Qt.rgba(accent.r * 0.44, accent.g * 0.11, accent.b * 0.18, 0.28)
-    readonly property color textPrimary: "#f4eef0"
-    readonly property color textSecondary: "#ad9197"
-    readonly property color textMuted: "#735960"
+    readonly property color textMuted: Qt.rgba(textSecondary.r * 0.67, textSecondary.g * 0.61, textSecondary.b * 0.64, 1.0)
     readonly property color horizonLine: Qt.rgba(accent.r * 0.55, accent.g * 0.18, accent.b * 0.24, 0.42)
 
-    // True on live desktop containment
     readonly property bool onDesktop: root.parent !== null && root.parent.appletsLayout !== undefined
 
     Loader {
@@ -183,6 +243,51 @@ WallpaperItem {
         return brand.toUpperCase()
     }
 
+    function ringUsesMetric(m) {
+        return (root.showCpuRing && root.ring1Metric === m)
+            || (root.showRamRing && root.ring2Metric === m)
+            || (root.showGpuRing && root.ring3Metric === m)
+    }
+
+    function metricFraction(m) {
+        switch (m) {
+        case 0: return root.cpuFrac
+        case 1: return root.ramFrac
+        case 2: return Math.max(root.gpu1Frac, root.gpu2Frac, root.thermalFrac)
+        case 3: return root.gpu1Frac
+        case 4: return root.gpu2Frac
+        case 5: return root.thermalFrac
+        case 6: return root.diskFrac
+        case 7: return root.clamp01(Math.pow(root.numVal(netDown.value) / Math.max(2048, netSampler.dlPeak), 0.55))
+        case 8: return root.clamp01(Math.pow(root.numVal(netUp.value) / Math.max(2048, netSampler.ulPeak), 0.55))
+        case 9: return root.clamp01(root.numVal(customS1.value) / 100.0)
+        case 10: return root.clamp01(root.numVal(customS2.value) / 100.0)
+        case 11: return root.clamp01(root.numVal(customS3.value) / 100.0)
+        case 12: return 1.0
+        default: return root.cpuFrac
+        }
+    }
+
+    // Visual-box alignment helpers (preserves visual top-left regardless of item scale)
+    function wingVisX(slot, rawW, s, offXPct) {
+        var visW = rawW * s
+        var vx
+        if (slot === 0) vx = hardwareHorizon.leftInnerEdge - visW
+        else if (slot === 1) vx = hardwareHorizon.rightInnerEdge
+        else if (slot === 2 || slot === 4) vx = root.leftMarginPx
+        else vx = root.width - root.rightMarginPx - visW
+        return vx - rawW * (1 - s) / 2 + root.width * (offXPct / 100.0)
+    }
+
+    function wingVisY(slot, rawH, s, offYPct) {
+        var visH = rawH * s
+        var vy
+        if (slot === 0 || slot === 1) vy = root.reactorCenterY - visH / 2
+        else if (slot === 2 || slot === 3) vy = 38
+        else vy = root.height - 38 - visH
+        return vy - rawH * (1 - s) / 2 + root.height * (offYPct / 100.0)
+    }
+
     // Clock state
     property string hourText: ""
     property string minuteText: ""
@@ -214,7 +319,7 @@ WallpaperItem {
         onTriggered: root.refreshClock()
     }
 
-    // Reusable integrated horizontal wing bar (collapses cleanly when invisible)
+    // Reusable wing progress bar
     component WingBar: Item {
         id: wbar
         property string tag: ""
@@ -273,7 +378,65 @@ WallpaperItem {
         }
     }
 
-    // Reusable live network channel row (Download ↓ or Upload ↑) with rising/falling waveform
+    // Reusable concentric hardware ring arc
+    component RingArc: Item {
+        id: rarc
+        property bool active: true
+        property real ringRadius: 186
+        property real strokeWidth: 3.5
+        property real trackWidth: 2.5
+        property int metricIndex: 0
+        property color arcColor: root.accent
+        property real trackAlpha: 0.30
+        property real startAngle: -90
+        property bool clockwise: true
+        property bool spin: false
+        property real arcCenter: 220
+
+        anchors.fill: parent
+        visible: rarc.active
+
+        property real sweepVal: 24 + root.metricFraction(rarc.metricIndex) * 316
+        Behavior on sweepVal { enabled: root.motionActive && root.animBarEasing; NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
+
+        onSpinChanged: if (!spin) rotation = 0
+
+        NumberAnimation on rotation {
+            from: 0
+            to: rarc.clockwise ? 360 : -360
+            duration: root.ringsSpinSpeedMs
+            loops: Animation.Infinite
+            running: rarc.active && rarc.spin && root.motionActive
+        }
+
+        Shape {
+            anchors.fill: parent
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: Qt.rgba(rarc.arcColor.r * 0.42, rarc.arcColor.g * 0.18, rarc.arcColor.b * 0.22, rarc.trackAlpha)
+                strokeWidth: rarc.trackWidth
+                PathAngleArc {
+                    centerX: rarc.arcCenter; centerY: rarc.arcCenter
+                    radiusX: rarc.ringRadius; radiusY: rarc.ringRadius
+                    startAngle: 0; sweepAngle: 360
+                }
+            }
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: rarc.arcColor
+                strokeWidth: rarc.strokeWidth
+                capStyle: ShapePath.RoundCap
+                PathAngleArc {
+                    centerX: rarc.arcCenter; centerY: rarc.arcCenter
+                    radiusX: rarc.ringRadius; radiusY: rarc.ringRadius
+                    startAngle: rarc.startAngle
+                    sweepAngle: rarc.clockwise ? rarc.sweepVal : -rarc.sweepVal
+                }
+            }
+        }
+    }
+
+    // Reusable live network channel row
     component NetChannelRow: Item {
         id: nch
         property string channelLabel: "NET ↓"
@@ -329,25 +492,13 @@ WallpaperItem {
             anchors.verticalCenter: parent.verticalCenter
             height: parent.height
 
-            Rectangle {
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: 1
-                color: root.rgbaCss(nch.lineColor, 0.28)
-            }
-
-            Rectangle {
-                y: Math.round(parent.height * 0.5)
-                width: parent.width
-                height: 1
-                color: root.rgbaCss(nch.lineColor, 0.10)
-            }
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: root.rgbaCss(nch.lineColor, 0.28) }
+            Rectangle { y: Math.round(parent.height * 0.5); width: parent.width; height: 1; color: root.rgbaCss(nch.lineColor, 0.10) }
 
             Canvas {
                 id: waveCanvas
                 anchors.fill: parent
                 renderTarget: Canvas.Image
-
                 onWidthChanged: requestPaint()
                 onHeightChanged: requestPaint()
                 onVisibleChanged: if (visible) requestPaint()
@@ -376,9 +527,7 @@ WallpaperItem {
 
                     ctx.beginPath()
                     ctx.moveTo(0, height - 1)
-                    for (var i = 0; i < n; i++) {
-                        ctx.lineTo(i * dx, yAt(i))
-                    }
+                    for (var i = 0; i < n; i++) ctx.lineTo(i * dx, yAt(i))
                     ctx.lineTo((n - 1) * dx, height - 1)
                     ctx.closePath()
                     ctx.fillStyle = grad
@@ -415,12 +564,8 @@ WallpaperItem {
     Item {
         id: netSampler
         property int sampleCount: 36
-        property var dlHistory: {
-            var a = []; for (var i = 0; i < 36; i++) a.push(0); return a
-        }
-        property var ulHistory: {
-            var a = []; for (var j = 0; j < 36; j++) a.push(0); return a
-        }
+        property var dlHistory: { var a = []; for (var i = 0; i < 36; i++) a.push(0); return a }
+        property var ulHistory: { var a = []; for (var j = 0; j < 36; j++) a.push(0); return a }
         property real dlPeak: 2048
         property real ulPeak: 2048
         property int tick: 0
@@ -432,18 +577,14 @@ WallpaperItem {
             var nextDl = dlHistory.slice(1)
             nextDl.push(d)
             var maxD = 2048
-            for (var i = 0; i < nextDl.length; i++) {
-                if (nextDl[i] > maxD) maxD = nextDl[i]
-            }
+            for (var i = 0; i < nextDl.length; i++) if (nextDl[i] > maxD) maxD = nextDl[i]
             dlPeak = Math.max(maxD, dlPeak * 0.92, 2048)
             dlHistory = nextDl
 
             var nextUl = ulHistory.slice(1)
             nextUl.push(u)
             var maxU = 2048
-            for (var j = 0; j < nextUl.length; j++) {
-                if (nextUl[j] > maxU) maxU = nextUl[j]
-            }
+            for (var j = 0; j < nextUl.length; j++) if (nextUl[j] > maxU) maxU = nextUl[j]
             ulPeak = Math.max(maxU, ulPeak * 0.92, 2048)
             ulHistory = nextUl
 
@@ -452,36 +593,30 @@ WallpaperItem {
 
         Timer {
             interval: root.sensorIntervalMs
-            running: root.showNetwork && root.showNetGraph && root.sensorsActive && root.animNetGraph && root.motionActive
+            running: root.sensorsActive && (root.showNetwork && root.showNetGraph || root.ringUsesMetric(7) || root.ringUsesMetric(8)) && root.animNetGraph && root.motionActive
             repeat: true
             onTriggered: netSampler.pushSample()
         }
     }
 
     // =========================================================================
-    // LIVE HARDWARE SENSORS (Only enabled when their dependent modules are visible)
+    // LIVE HARDWARE SENSORS
     // =========================================================================
-    readonly property bool needCpuOverall: root.sensorsActive && (root.showCpu || root.showCpuRing || root.showQuickSummary || root.animLogoPulse || root.animAuraPulse || root.showAurora)
+    readonly property bool needCpuOverall: root.sensorsActive && (root.showCpu || root.ringUsesMetric(0) || root.showQuickSummary || root.animLogoPulse || root.animAuraPulse || root.showAurora)
     readonly property bool needCpuCores: root.sensorsActive && root.showCpuCores
-    readonly property bool needTemps: root.sensorsActive && (root.showCpu || root.showTemps || root.showGpuRing || root.showQuickSummary)
-    readonly property bool needRam: root.sensorsActive && (root.showRam || root.showRamRing || root.showQuickSummary)
-    readonly property bool needGpu1: root.sensorsActive && (root.showGpu1 || root.showGpuRing || root.showTemps)
-    readonly property bool needGpu2: root.sensorsActive && (root.showGpu2 || root.showGpuRing || root.showTemps)
+    readonly property bool needTemps: root.sensorsActive && (root.showCpu || root.showTemps || root.ringUsesMetric(2) || root.ringUsesMetric(5) || root.showQuickSummary)
+    readonly property bool needRam: root.sensorsActive && (root.showRam || root.ringUsesMetric(1) || root.showQuickSummary)
+    readonly property bool needGpu1: root.sensorsActive && (root.showGpu1 || root.ringUsesMetric(2) || root.ringUsesMetric(3) || root.showTemps)
+    readonly property bool needGpu2: root.sensorsActive && (root.showGpu2 || root.ringUsesMetric(2) || root.ringUsesMetric(4) || root.showTemps)
+    readonly property bool needDisk: root.sensorsActive && (root.showDisk || root.ringUsesMetric(6))
+    readonly property bool needNetDown: root.sensorsActive && (root.showNetwork || root.ringUsesMetric(7))
+    readonly property bool needNetUp: root.sensorsActive && (root.showNetwork || root.ringUsesMetric(8))
 
     Sensors.Sensor { id: cpuUsage; sensorId: "cpu/all/usage"; enabled: root.needCpuOverall; updateRateLimit: root.sensorIntervalMs }
     Sensors.Sensor { id: cpuFreq; sensorId: "cpu/all/averageFrequency"; enabled: root.sensorsActive && root.showCpu; updateRateLimit: root.sensorIntervalMs }
     Sensors.Sensor { id: cpuCores; sensorId: "cpu/all/coreCount"; enabled: root.sensorsActive && (root.showCpu || root.showCpuCores); updateRateLimit: 60000 }
     Sensors.Sensor { id: cpuTemp; sensorId: "cpu/all/averageTemperature"; enabled: root.needTemps; updateRateLimit: root.sensorIntervalMs }
     Sensors.Sensor { id: cpuPeakTemp; sensorId: "cpu/all/maximumTemperature"; enabled: root.sensorsActive && root.showTemps; updateRateLimit: root.sensorIntervalMs }
-
-    Sensors.Sensor { id: core0; sensorId: "cpu/cpu0/usage"; enabled: root.needCpuCores; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: core1; sensorId: "cpu/cpu1/usage"; enabled: root.needCpuCores; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: core2; sensorId: "cpu/cpu2/usage"; enabled: root.needCpuCores; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: core3; sensorId: "cpu/cpu3/usage"; enabled: root.needCpuCores; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: core4; sensorId: "cpu/cpu4/usage"; enabled: root.needCpuCores; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: core5; sensorId: "cpu/cpu5/usage"; enabled: root.needCpuCores; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: core6; sensorId: "cpu/cpu6/usage"; enabled: root.needCpuCores; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: core7; sensorId: "cpu/cpu7/usage"; enabled: root.needCpuCores; updateRateLimit: root.sensorIntervalMs }
 
     Sensors.Sensor { id: ramUsed; sensorId: "memory/physical/used"; enabled: root.sensorsActive && root.showRam; updateRateLimit: root.sensorIntervalMs }
     Sensors.Sensor { id: ramTotal; sensorId: "memory/physical/total"; enabled: root.sensorsActive && root.showRam; updateRateLimit: 60000 }
@@ -498,30 +633,32 @@ WallpaperItem {
 
     Sensors.Sensor { id: diskUsed; sensorId: "disk/all/used"; enabled: root.sensorsActive && root.showDisk; updateRateLimit: 10000 }
     Sensors.Sensor { id: diskTotal; sensorId: "disk/all/total"; enabled: root.sensorsActive && root.showDisk; updateRateLimit: 60000 }
-    Sensors.Sensor { id: diskPercent; sensorId: "disk/all/usedPercent"; enabled: root.sensorsActive && root.showDisk; updateRateLimit: 10000 }
+    Sensors.Sensor { id: diskPercent; sensorId: "disk/all/usedPercent"; enabled: root.needDisk; updateRateLimit: 10000 }
 
-    Sensors.Sensor { id: netDown; sensorId: "network/all/download"; enabled: root.sensorsActive && root.showNetwork; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: netUp; sensorId: "network/all/upload"; enabled: root.sensorsActive && root.showNetwork; updateRateLimit: root.sensorIntervalMs }
+    Sensors.Sensor { id: netDown; sensorId: "network/all/download"; enabled: root.needNetDown; updateRateLimit: root.sensorIntervalMs }
+    Sensors.Sensor { id: netUp; sensorId: "network/all/upload"; enabled: root.needNetUp; updateRateLimit: root.sensorIntervalMs }
 
     Sensors.Sensor { id: osName; sensorId: "os/system/prettyName"; enabled: root.sensorsActive && root.showOsInfo; updateRateLimit: 60000 }
     Sensors.Sensor { id: kernelName; sensorId: "os/kernel/prettyName"; enabled: root.sensorsActive && root.showOsInfo; updateRateLimit: 60000 }
     Sensors.Sensor { id: plasmaVer; sensorId: "os/plasma/plasmaVersion"; enabled: root.sensorsActive && root.showOsInfo; updateRateLimit: 60000 }
     Sensors.Sensor { id: uptimeSec; sensorId: "os/system/uptime"; enabled: root.sensorsActive && root.showQuickSummary; updateRateLimit: 10000 }
 
-    // Custom user-defined sensor slots
-    Sensors.Sensor { id: customS1; sensorId: root.custom1Enabled ? root.custom1SensorId : ""; enabled: root.sensorsActive && root.custom1Enabled && root.custom1SensorId.length > 0; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: customS2; sensorId: root.custom2Enabled ? root.custom2SensorId : ""; enabled: root.sensorsActive && root.custom2Enabled && root.custom2SensorId.length > 0; updateRateLimit: root.sensorIntervalMs }
-    Sensors.Sensor { id: customS3; sensorId: root.custom3Enabled ? root.custom3SensorId : ""; enabled: root.sensorsActive && root.custom3Enabled && root.custom3SensorId.length > 0; updateRateLimit: root.sensorIntervalMs }
+    Sensors.Sensor { id: customS1; sensorId: (root.custom1Enabled || root.ringUsesMetric(9)) ? root.custom1SensorId : ""; enabled: root.sensorsActive && (root.custom1Enabled || root.ringUsesMetric(9)) && root.custom1SensorId.length > 0; updateRateLimit: root.sensorIntervalMs }
+    Sensors.Sensor { id: customS2; sensorId: (root.custom2Enabled || root.ringUsesMetric(10)) ? root.custom2SensorId : ""; enabled: root.sensorsActive && (root.custom2Enabled || root.ringUsesMetric(10)) && root.custom2SensorId.length > 0; updateRateLimit: root.sensorIntervalMs }
+    Sensors.Sensor { id: customS3; sensorId: (root.custom3Enabled || root.ringUsesMetric(11)) ? root.custom3SensorId : ""; enabled: root.sensorsActive && (root.custom3Enabled || root.ringUsesMetric(11)) && root.custom3SensorId.length > 0; updateRateLimit: root.sensorIntervalMs }
 
     readonly property real cpuFrac: clamp01(numVal(cpuUsage.value) / 100.0)
     readonly property real ramFrac: clamp01(numVal(ramPercent.value) / 100.0)
     readonly property real gpu1Frac: clamp01(numVal(gpu1Usage.value) / 100.0)
     readonly property real gpu2Frac: clamp01(numVal(gpu2Usage.value) / 100.0)
+    readonly property real diskFrac: clamp01(numVal(diskPercent.value) / 100.0)
     readonly property real thermalFrac: clamp01((numVal(cpuTemp.value) - 35.0) / 60.0)
-    readonly property var coreSensors: [core0, core1, core2, core3, core4, core5, core6, core7]
+    readonly property int effectiveCoreCount: root.cpuCoreBarsCount === 0
+        ? Math.max(1, Math.min(16, cpuCores.value ? Math.round(root.numVal(cpuCores.value)) : 8))
+        : Math.max(1, Math.min(16, root.cpuCoreBarsCount))
 
     // =========================================================================
-    // LAYER 0: OBSIDIAN BASE + TILTED CRIMSON AURORA + CACHED GRID + SPARKS
+    // LAYER 0: OBSIDIAN BASE + TILTED AURORA + GRID + SPARKS + SCANLINE
     // =========================================================================
     Rectangle {
         anchors.fill: parent
@@ -570,7 +707,6 @@ WallpaperItem {
         }
     }
 
-    // Cached tactical grid (zero CPU after initial paint)
     Canvas {
         id: gridCanvas
         anchors.fill: parent
@@ -591,31 +727,22 @@ WallpaperItem {
             ctx.strokeStyle = lineColor
             ctx.lineWidth = 1
             ctx.beginPath()
-            for (var x = 0; x < width; x += 48) {
-                ctx.moveTo(x + 0.5, 0)
-                ctx.lineTo(x + 0.5, height)
-            }
-            for (var y = 0; y < height; y += 48) {
-                ctx.moveTo(0, y + 0.5)
-                ctx.lineTo(width, y + 0.5)
-            }
+            for (var x = 0; x < width; x += 48) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, height) }
+            for (var y = 0; y < height; y += 48) { ctx.moveTo(0, y + 0.5); ctx.lineTo(width, y + 0.5) }
             ctx.stroke()
 
             ctx.strokeStyle = crossColor
             ctx.beginPath()
             for (var cx = 192; cx < width; cx += 192) {
                 for (var cy = 192; cy < height; cy += 192) {
-                    ctx.moveTo(cx - 4, cy + 0.5)
-                    ctx.lineTo(cx + 5, cy + 0.5)
-                    ctx.moveTo(cx + 0.5, cy - 4)
-                    ctx.lineTo(cx + 0.5, cy + 5)
+                    ctx.moveTo(cx - 4, cy + 0.5); ctx.lineTo(cx + 5, cy + 0.5)
+                    ctx.moveTo(cx + 0.5, cy - 4); ctx.lineTo(cx + 0.5, cy + 5)
                 }
             }
             ctx.stroke()
         }
     }
 
-    // Ambient rising crimson sparks
     Repeater {
         model: (root.showParticles && root.motionActive) ? root.particleCount : 0
         Rectangle {
@@ -638,7 +765,6 @@ WallpaperItem {
         }
     }
 
-    // Subtle laser scanner sweep
     Item {
         visible: root.showScanline && root.motionActive
         anchors.fill: parent
@@ -664,7 +790,7 @@ WallpaperItem {
     }
 
     // =========================================================================
-    // HORIZON AXIS & INDEPENDENT MODULAR HARDWARE WINGS (Zero empty gaps)
+    // HARDWARE HORIZON AXIS & MODULAR POSITIONABLE WINGS
     // =========================================================================
     readonly property bool leftWingHasContent: root.showCpu || root.showCpuCores || root.showTemps || root.custom1Enabled || root.custom2Enabled || root.custom3Enabled
     readonly property bool rightWingHasContent: root.showRam || root.showGpu1 || root.showGpu2 || root.showDisk || root.showNetwork
@@ -675,46 +801,56 @@ WallpaperItem {
         anchors.fill: parent
         opacity: root.hudAlpha
 
-        readonly property real leftInnerEdge: root.anyCenterVisible ? (reactor.x - 20) : (root.width * 0.46)
-        readonly property real leftWingStart: Math.max(Math.min(root.leftMarginPx, Math.max(40, leftInnerEdge - 210)), leftInnerEdge - 360)
-        readonly property real leftWingWidth: Math.max(195, leftInnerEdge - leftWingStart)
+        readonly property real leftInnerEdge: root.anyCenterVisible ? (reactor.x - 20) : (root.reactorCenterX - 40)
+        readonly property real autoLeftStart: Math.max(Math.min(root.leftMarginPx, Math.max(40, leftInnerEdge - 210)), leftInnerEdge - 360)
+        readonly property real autoLeftWidth: Math.max(195, leftInnerEdge - autoLeftStart)
 
-        readonly property real rightInnerEdge: root.anyCenterVisible ? (reactor.x + reactor.width + 20) : (root.width * 0.54)
-        readonly property real rightWingEnd: Math.min(root.width - root.rightMarginPx, rightInnerEdge + 380)
-        readonly property real rightWingWidth: Math.max(210, rightWingEnd - rightInnerEdge)
+        readonly property real rightInnerEdge: root.anyCenterVisible ? (reactor.x + reactor.width + 20) : (root.reactorCenterX + 40)
+        readonly property real autoRightEnd: Math.min(root.width - root.rightMarginPx, rightInnerEdge + 380)
+        readonly property real autoRightWidth: Math.max(210, autoRightEnd - rightInnerEdge)
 
-        // Left & Right structural axis lines
+        readonly property real w1RawWidth: root.wing1WidthPx > 0 ? root.wing1WidthPx : (root.wing1Slot === 0 ? autoLeftWidth : (root.wing1Slot === 1 ? autoRightWidth : 300))
+        readonly property real w2RawWidth: root.wing2WidthPx > 0 ? root.wing2WidthPx : (root.wing2Slot === 1 ? autoRightWidth : (root.wing2Slot === 0 ? autoLeftWidth : 300))
+
+        readonly property bool hasSlot0Content: (root.wing1Slot === 0 && root.leftWingHasContent) || (root.wing2Slot === 0 && root.rightWingHasContent)
+        readonly property bool hasSlot1Content: (root.wing1Slot === 1 && root.leftWingHasContent) || (root.wing2Slot === 1 && root.rightWingHasContent)
+        readonly property real slot0OuterX: root.wing1Slot === 0
+            ? (leftWing.x + leftWing.width * (1 - root.wing1Scale) / 2)
+            : (rightWing.x + rightWing.width * (1 - root.wing2Scale) / 2)
+        readonly property real slot1OuterX: root.wing2Slot === 1
+            ? (rightWing.x + rightWing.width * (1 + root.wing2Scale) / 2)
+            : (leftWing.x + leftWing.width * (1 + root.wing1Scale) / 2)
+
+        // Dynamic structural horizon lines aligned to whatever occupies Horizon Left/Right
         Rectangle {
-            visible: root.showHorizonLines && root.leftWingHasContent
-            x: Math.max(16, hardwareHorizon.leftWingStart - 16)
-            y: root.reactorY
+            visible: root.showHorizonLines && hardwareHorizon.hasSlot0Content
+            x: Math.max(16, hardwareHorizon.slot0OuterX - 16)
+            y: root.reactorCenterY
             width: Math.max(0, hardwareHorizon.leftInnerEdge - x + 2)
             height: 1
             color: root.horizonLine
         }
         Rectangle {
-            visible: root.showHorizonLines && root.rightWingHasContent
+            visible: root.showHorizonLines && hardwareHorizon.hasSlot1Content
             x: hardwareHorizon.rightInnerEdge - 2
-            y: root.reactorY
-            width: Math.max(0, hardwareHorizon.rightWingEnd + 16 - x)
+            y: root.reactorCenterY
+            width: Math.max(0, hardwareHorizon.slot1OuterX + 16 - x)
             height: 1
             color: root.horizonLine
         }
+        Rectangle { visible: root.showHorizonLines && hardwareHorizon.hasSlot0Content; x: Math.max(16, hardwareHorizon.slot0OuterX - 16); y: root.reactorCenterY - 8; width: 2; height: 17; color: root.accent; opacity: 0.7 }
+        Rectangle { visible: root.showHorizonLines && hardwareHorizon.hasSlot1Content; x: hardwareHorizon.slot1OuterX + 14; y: root.reactorCenterY - 8; width: 2; height: 17; color: root.accent; opacity: 0.7 }
 
-        // Edge anchor ticks
-        Rectangle { visible: root.showHorizonLines && root.leftWingHasContent; x: Math.max(16, hardwareHorizon.leftWingStart - 16); y: root.reactorY - 8; width: 2; height: 17; color: root.accent; opacity: 0.7 }
-        Rectangle { visible: root.showHorizonLines && root.rightWingHasContent; x: hardwareHorizon.rightWingEnd + 14; y: root.reactorY - 8; width: 2; height: 17; color: root.accent; opacity: 0.7 }
-
-        // LEFT WING: Vertically auto-centered Column (cleared of desktop icons, collapses cleanly)
+        // WING 1: CPU Summary + Variable Core Equalizer + Temps + Custom Sensors
         Column {
             id: leftWing
             visible: root.leftWingHasContent
-            x: hardwareHorizon.leftWingStart
-            width: hardwareHorizon.leftWingWidth
-            y: root.reactorY - height / 2
+            width: hardwareHorizon.w1RawWidth
+            scale: root.wing1Scale
+            x: root.wingVisX(root.wing1Slot, width, scale, root.wing1OffsetX)
+            y: root.wingVisY(root.wing1Slot, height, scale, root.wing1OffsetY)
             spacing: 12
 
-            // CPU Summary row
             Item {
                 visible: root.showCpu
                 width: parent.width
@@ -722,7 +858,7 @@ WallpaperItem {
 
                 Text {
                     anchors.left: parent.left
-                    text: "CPU // " + (cpuCores.value ? Math.round(root.numVal(cpuCores.value)) : 8)
+                    text: "CPU // " + (cpuCores.value ? Math.round(root.numVal(cpuCores.value)) : root.effectiveCoreCount)
                         + (leftWing.width < 260 ? "C" : " CORES")
                         + (cpuFreq.value ? (" · " + (root.numVal(cpuFreq.value) / 1000).toFixed(2) + "GHz") : "")
                     color: root.textSecondary
@@ -741,29 +877,43 @@ WallpaperItem {
                 }
             }
 
-            // 8 Live Per-Core CPU Equalizer Bars
             Column {
+                id: cpuCoresCol
                 visible: root.showCpuCores
                 width: parent.width
                 spacing: 4
 
+                readonly property int barColW: root.effectiveCoreCount > 10 ? 11 : 14
+                readonly property int barInnerW: root.effectiveCoreCount > 10 ? 5 : 6
+                readonly property int barGap: Math.max(3, Math.floor((leftWing.width - (root.effectiveCoreCount * barColW + 4)) / Math.max(1, root.effectiveCoreCount - 1)))
+
                 Row {
+                    id: coreBarsRow
                     anchors.horizontalCenter: parent.horizontalCenter
                     height: 48
-                    spacing: Math.max(6, Math.floor((leftWing.width - 118) / 7))
+                    spacing: cpuCoresCol.barGap
 
                     Repeater {
-                        model: 8
+                        model: root.effectiveCoreCount
                         Item {
+                            id: coreDel
                             required property int index
-                            property real coreFrac: root.clamp01(root.numVal(root.coreSensors[index].value) / 100.0)
-                            width: 14
+                            width: cpuCoresCol.barColW
                             height: 48
+
+                            Sensors.Sensor {
+                                id: coreSensor
+                                sensorId: "cpu/cpu" + coreDel.index + "/usage"
+                                enabled: root.needCpuCores
+                                updateRateLimit: root.sensorIntervalMs
+                            }
+
+                            property real coreFrac: root.clamp01(root.numVal(coreSensor.value) / 100.0)
 
                             Rectangle {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.bottom: parent.bottom
-                                width: 6
+                                width: cpuCoresCol.barInnerW
                                 height: 46
                                 color: Qt.rgba(root.accent.r * 0.3, root.accent.g * 0.1, root.accent.b * 0.15, 0.25)
                             }
@@ -771,18 +921,12 @@ WallpaperItem {
                             Rectangle {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.bottom: parent.bottom
-                                width: 6
-                                height: 4 + coreFrac * 42
-                                color: coreFrac > 0.78 ? "#ffffff" : (coreFrac > 0.48 ? root.accentSoft : root.accent)
+                                width: cpuCoresCol.barInnerW
+                                height: 4 + coreDel.coreFrac * 42
+                                color: coreDel.coreFrac > 0.78 ? "#ffffff" : (coreDel.coreFrac > 0.48 ? root.accentSoft : root.accent)
                                 Behavior on height { enabled: root.motionActive && root.animBarEasing; NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
 
-                                Rectangle {
-                                    anchors.top: parent.top
-                                    width: parent.width
-                                    height: 2
-                                    color: "#ffffff"
-                                    opacity: 0.75
-                                }
+                                Rectangle { anchors.top: parent.top; width: parent.width; height: 2; color: "#ffffff"; opacity: 0.75 }
                             }
                         }
                     }
@@ -790,23 +934,22 @@ WallpaperItem {
 
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: Math.max(6, Math.floor((leftWing.width - 118) / 7))
+                    spacing: cpuCoresCol.barGap
                     Repeater {
-                        model: 8
+                        model: root.effectiveCoreCount
                         Text {
                             required property int index
-                            width: 14
+                            width: cpuCoresCol.barColW
                             horizontalAlignment: Text.AlignHCenter
                             text: "C" + index
                             color: root.textMuted
                             font.family: "monospace"
-                            font.pixelSize: 8
+                            font.pixelSize: root.effectiveCoreCount > 12 ? 7 : 8
                         }
                     }
                 }
             }
 
-            // Overall Sensor Temperatures Row
             Item {
                 visible: root.showTemps
                 width: parent.width
@@ -839,7 +982,6 @@ WallpaperItem {
                 }
             }
 
-            // Custom User Sensors 1..3
             Column {
                 visible: root.custom1Enabled || root.custom2Enabled || root.custom3Enabled
                 width: parent.width
@@ -847,35 +989,33 @@ WallpaperItem {
 
                 Item {
                     visible: root.custom1Enabled && root.custom1SensorId.length > 0
-                    width: parent.width
-                    height: 14
+                    width: parent.width; height: 14
                     Text { anchors.left: parent.left; text: root.custom1Label; color: root.textPrimary; font.family: "monospace"; font.pixelSize: 9; font.weight: Font.Bold }
                     Text { anchors.right: parent.right; text: customS1.formattedValue || "--"; color: root.accentSoft; font.family: "monospace"; font.pixelSize: 9 }
                 }
                 Item {
                     visible: root.custom2Enabled && root.custom2SensorId.length > 0
-                    width: parent.width
-                    height: 14
+                    width: parent.width; height: 14
                     Text { anchors.left: parent.left; text: root.custom2Label; color: root.textPrimary; font.family: "monospace"; font.pixelSize: 9; font.weight: Font.Bold }
                     Text { anchors.right: parent.right; text: customS2.formattedValue || "--"; color: root.accentSoft; font.family: "monospace"; font.pixelSize: 9 }
                 }
                 Item {
                     visible: root.custom3Enabled && root.custom3SensorId.length > 0
-                    width: parent.width
-                    height: 14
+                    width: parent.width; height: 14
                     Text { anchors.left: parent.left; text: root.custom3Label; color: root.textPrimary; font.family: "monospace"; font.pixelSize: 9; font.weight: Font.Bold }
                     Text { anchors.right: parent.right; text: customS3.formattedValue || "--"; color: root.accentSoft; font.family: "monospace"; font.pixelSize: 9 }
                 }
             }
         }
 
-        // RIGHT WING: Vertically auto-centered Column (collapses seamlessly when items are disabled)
+        // WING 2: RAM + Dual GPU + Disk + Network Waveforms
         Column {
             id: rightWing
             visible: root.rightWingHasContent
-            x: hardwareHorizon.rightInnerEdge
-            width: hardwareHorizon.rightWingWidth
-            y: root.reactorY - height / 2
+            width: hardwareHorizon.w2RawWidth
+            scale: root.wing2Scale
+            x: root.wingVisX(root.wing2Slot, width, scale, root.wing2OffsetX)
+            y: root.wingVisY(root.wing2Slot, height, scale, root.wing2OffsetY)
             spacing: 10
 
             WingBar {
@@ -915,11 +1055,10 @@ WallpaperItem {
                 meta: (diskUsed.value && diskTotal.value)
                     ? (root.formatBytes(diskUsed.value) + "/" + root.formatBytes(diskTotal.value)) : ""
                 rightText: Math.round(root.numVal(diskPercent.value)) + "%"
-                ratio: root.clamp01(root.numVal(diskPercent.value) / 100.0)
+                ratio: root.diskFrac
                 barColor: root.accent
             }
 
-            // Dual-Channel Network Telemetry (Download ↓ + Upload ↑ rising/falling live waveforms)
             Column {
                 visible: root.showNetwork
                 width: parent.width
@@ -951,39 +1090,40 @@ WallpaperItem {
     }
 
     // =========================================================================
-    // CENTRAL HARDWARE REACTOR: MERGED LOGO + GRANULARLY ANIMATED RINGS
+    // CENTRAL HARDWARE REACTOR: LOGO BACKDROP DISC, RINGS, DIAL & EMBLEM
     // =========================================================================
     Item {
         id: reactor
         visible: root.anyCenterVisible
-        readonly property real baseSize: (root.compact ? Math.min(root.width * 0.72, 320) : 440) * root.uiScale
-        width: baseSize
-        height: baseSize
-        x: (root.width - width) / 2
-        y: root.reactorY - height / 2
+        width: root.reactorBaseSize
+        height: root.reactorBaseSize
+        x: root.reactorCenterX - width / 2
+        y: root.reactorCenterY - height / 2
         opacity: root.hudAlpha
 
         readonly property real half: width / 2
         readonly property real scaleFactor: width / 440.0
+        readonly property real ringScaleFactor: scaleFactor * root.ringsScale
 
-        // Core glow aura behind logo
+        // Independently customizable circular backdrop disc behind center logo
         Rectangle {
-            visible: root.logoStyle !== 2
+            id: coreAuraRect
+            visible: root.showCoreAura
             anchors.centerIn: parent
-            width: 240 * reactor.scaleFactor
-            height: 240 * reactor.scaleFactor
+            width: 240 * reactor.scaleFactor * root.coreAuraSizeScale
+            height: 240 * reactor.scaleFactor * root.coreAuraSizeScale
             radius: width / 2
-            color: root.accent
+            color: root.coreAuraUseAccent ? root.accent : root.coreAuraColor
             property real breath: 0.11
-            opacity: breath + (root.animAuraPulse ? root.cpuFrac * 0.14 : 0)
+            opacity: Math.min(1.0, (breath + (root.animAuraPulse ? root.cpuFrac * 0.14 : 0)) * root.coreAuraOpacityScale)
             Behavior on opacity { enabled: root.motionActive && root.animAuraPulse; NumberAnimation { duration: 400 } }
 
             SequentialAnimation on breath {
                 loops: Animation.Infinite
-                running: root.motionActive && root.animAuraPulse && root.logoStyle !== 2
+                running: root.motionActive && root.animAuraPulse && root.showCoreAura
                 NumberAnimation { to: 0.19; duration: 2600; easing.type: Easing.InOutSine }
                 NumberAnimation { to: 0.08; duration: 2600; easing.type: Easing.InOutSine }
-                onRunningChanged: if (!running) parent.breath = 0.11
+                onRunningChanged: if (!running) coreAuraRect.breath = 0.11
             }
         }
 
@@ -993,8 +1133,7 @@ WallpaperItem {
             visible: root.showTickDial
             anchors.fill: parent
             NumberAnimation on rotation {
-                from: 0
-                to: 360
+                from: 0; to: 360
                 duration: root.dialSpeedMs
                 loops: Animation.Infinite
                 running: root.motionActive && root.showTickDial && root.animTickDial
@@ -1004,15 +1143,16 @@ WallpaperItem {
                 model: 72
                 Rectangle {
                     required property int index
+                    property real dialR: Math.min(reactor.half - 4, 216 * reactor.ringScaleFactor)
                     x: reactor.half - (index % 6 === 0 ? 1 : 0.5)
-                    y: 4 * reactor.scaleFactor
+                    y: reactor.half - dialR
                     width: index % 6 === 0 ? 2 : 1
-                    height: (index % 6 === 0 ? 11 : 5) * reactor.scaleFactor
+                    height: (index % 6 === 0 ? 11 : 5) * reactor.ringScaleFactor
                     color: index % 6 === 0 ? root.accent : root.accentDim
                     opacity: index % 6 === 0 ? 0.9 : 0.45
                     transform: Rotation {
                         origin.x: index % 6 === 0 ? 1 : 0.5
-                        origin.y: reactor.half - 4 * reactor.scaleFactor
+                        origin.y: dialR
                         angle: index * 5
                     }
                 }
@@ -1024,8 +1164,7 @@ WallpaperItem {
             visible: root.animRadarBeacon && root.motionActive
             anchors.fill: parent
             NumberAnimation on rotation {
-                from: 0
-                to: 360
+                from: 0; to: 360
                 duration: root.radarSpeedMs
                 loops: Animation.Infinite
                 running: root.motionActive && root.animRadarBeacon
@@ -1033,102 +1172,68 @@ WallpaperItem {
 
             Rectangle {
                 x: reactor.half - 3
-                y: 2 * reactor.scaleFactor
-                width: 6
-                height: 6
-                radius: 3
+                y: Math.max(1, reactor.half - 218 * reactor.ringScaleFactor)
+                width: 6; height: 6; radius: 3
                 color: "#ffffff"
                 opacity: 0.85
             }
         }
 
-        // Live CPU / RAM / Dual-GPU+Thermal Rings
-        Shape {
-            id: hwRings
-            anchors.fill: parent
-            visible: root.showCpuRing || root.showRamRing || root.showGpuRing
-
-            property real cpuSweep: 24 + root.cpuFrac * 316
-            property real ramSweep: 24 + root.ramFrac * 316
-            property real gpuThermalSweep: 24 + Math.max(root.gpu1Frac, root.gpu2Frac, root.thermalFrac) * 290
-
-            Behavior on cpuSweep { enabled: root.motionActive && root.animBarEasing; NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
-            Behavior on ramSweep { enabled: root.motionActive && root.animBarEasing; NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
-            Behavior on gpuThermalSweep { enabled: root.motionActive && root.animBarEasing; NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
-
-            // Track circles
-            ShapePath {
-                fillColor: "transparent"
-                strokeColor: root.showCpuRing ? Qt.rgba(root.accent.r * 0.35, root.accent.g * 0.1, root.accent.b * 0.15, 0.32) : "transparent"
-                strokeWidth: 3
-                PathAngleArc { centerX: reactor.half; centerY: reactor.half; radiusX: 186 * reactor.scaleFactor; radiusY: 186 * reactor.scaleFactor; startAngle: 0; sweepAngle: 360 }
-            }
-            ShapePath {
-                fillColor: "transparent"
-                strokeColor: root.showRamRing ? Qt.rgba(root.accent.r * 0.35, root.accent.g * 0.1, root.accent.b * 0.15, 0.28) : "transparent"
-                strokeWidth: 2
-                PathAngleArc { centerX: reactor.half; centerY: reactor.half; radiusX: 168 * reactor.scaleFactor; radiusY: 168 * reactor.scaleFactor; startAngle: 0; sweepAngle: 360 }
-            }
-            ShapePath {
-                fillColor: "transparent"
-                strokeColor: root.showGpuRing ? Qt.rgba(root.accent.r * 0.35, root.accent.g * 0.1, root.accent.b * 0.15, 0.24) : "transparent"
-                strokeWidth: 1.5
-                PathAngleArc { centerX: reactor.half; centerY: reactor.half; radiusX: 152 * reactor.scaleFactor; radiusY: 152 * reactor.scaleFactor; startAngle: 0; sweepAngle: 360 }
-            }
-
-            // Live CPU ring
-            ShapePath {
-                fillColor: "transparent"
-                strokeColor: root.showCpuRing ? root.accent : "transparent"
-                strokeWidth: 3.5
-                capStyle: ShapePath.RoundCap
-                PathAngleArc {
-                    centerX: reactor.half; centerY: reactor.half
-                    radiusX: 186 * reactor.scaleFactor; radiusY: 186 * reactor.scaleFactor
-                    startAngle: -90
-                    sweepAngle: hwRings.cpuSweep
-                }
-            }
-
-            // Live RAM ring
-            ShapePath {
-                fillColor: "transparent"
-                strokeColor: root.showRamRing ? root.accentSoft : "transparent"
-                strokeWidth: 2.5
-                capStyle: ShapePath.RoundCap
-                PathAngleArc {
-                    centerX: reactor.half; centerY: reactor.half
-                    radiusX: 168 * reactor.scaleFactor; radiusY: 168 * reactor.scaleFactor
-                    startAngle: 90
-                    sweepAngle: -hwRings.ramSweep
-                }
-            }
-
-            // Live Dual-GPU & Thermal ring
-            ShapePath {
-                fillColor: "transparent"
-                strokeColor: root.showGpuRing ? root.accentRose : "transparent"
-                strokeWidth: 2
-                capStyle: ShapePath.RoundCap
-                PathAngleArc {
-                    centerX: reactor.half; centerY: reactor.half
-                    radiusX: 152 * reactor.scaleFactor; radiusY: 152 * reactor.scaleFactor
-                    startAngle: -45
-                    sweepAngle: hwRings.gpuThermalSweep
-                }
-            }
+        // 3 Independently Customizable Orbital Rings
+        RingArc {
+            active: root.showCpuRing
+            arcCenter: reactor.half
+            ringRadius: 186 * reactor.ringScaleFactor
+            strokeWidth: root.ring1Thickness
+            trackWidth: Math.max(1.5, root.ring1Thickness - 0.5)
+            trackAlpha: 0.32
+            metricIndex: root.ring1Metric
+            arcColor: root.ring1UseCustomColor ? root.ring1Color : root.accent
+            startAngle: -90
+            clockwise: true
+            spin: root.ring1Spin
         }
 
-        // User's recolored merged Kubuntu + KDE + M emblem
+        RingArc {
+            active: root.showRamRing
+            arcCenter: reactor.half
+            ringRadius: 168 * reactor.ringScaleFactor
+            strokeWidth: root.ring2Thickness
+            trackWidth: Math.max(1.2, root.ring2Thickness - 0.5)
+            trackAlpha: 0.28
+            metricIndex: root.ring2Metric
+            arcColor: root.ring2UseCustomColor ? root.ring2Color : root.accentSoft
+            startAngle: 90
+            clockwise: false
+            spin: root.ring2Spin
+        }
+
+        RingArc {
+            active: root.showGpuRing
+            arcCenter: reactor.half
+            ringRadius: 152 * reactor.ringScaleFactor
+            strokeWidth: root.ring3Thickness
+            trackWidth: Math.max(1.0, root.ring3Thickness - 0.5)
+            trackAlpha: 0.24
+            metricIndex: root.ring3Metric
+            arcColor: root.ring3UseCustomColor ? root.ring3Color : root.accentRose
+            startAngle: -45
+            clockwise: true
+            spin: root.ring3Spin
+        }
+
+        // Center Emblem (Built-in or Custom User Image)
         Image {
             id: centerLogo
             visible: root.logoStyle !== 2
-            anchors.centerIn: parent
+            x: (reactor.width - width) / 2 + root.logoOffsetX * reactor.scaleFactor
+            y: (reactor.height - height) / 2 + root.logoOffsetY * reactor.scaleFactor
             width: (root.logoStyle === 1 ? 186 : 204) * reactor.scaleFactor * root.logoScale
             height: (root.logoStyle === 1 ? 186 : 204) * reactor.scaleFactor * root.logoScale
+            opacity: root.logoOpacity
             source: {
                 var p = root.customLogoPath.trim()
-                if (p.length > 0) {
+                if (root.logoStyle === 3 && p.length > 0) {
                     if (p.indexOf("://") !== -1 || p.indexOf("../") === 0) return p
                     if (p.charAt(0) === "/") return "file://" + p
                     return p
@@ -1146,16 +1251,31 @@ WallpaperItem {
     }
 
     // =========================================================================
-    // BOTTOM INTEGRATED CLOCK, TEMPERATURES & OS LINE (Auto-collapsing Column)
+    // POSITIONABLE CLOCK, DATE, SUMMARY & OS INFO
     // =========================================================================
     readonly property bool hasTimeRow: root.showClock || root.showDate || root.showQuickSummary
     Column {
         id: bottomInfo
         visible: root.hasTimeRow || root.showOsInfo || root.customText.length > 0
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: root.anyCenterVisible
-           ? (root.reactorY + reactor.height / 2 + (root.compact ? 16 : 24))
-           : (root.height - height) / 2
+        scale: root.clockScale
+        x: {
+            var visW = width * scale
+            var vx
+            if (root.clockSlot === 2 || root.clockSlot === 4) vx = root.leftMarginPx
+            else if (root.clockSlot === 3 || root.clockSlot === 5) vx = root.width - root.rightMarginPx - visW
+            else if (root.clockSlot === 6) vx = (root.width - visW) / 2
+            else vx = root.reactorCenterX - visW / 2
+            return vx - width * (1 - scale) / 2 + root.width * (root.clockOffsetX / 100.0)
+        }
+        y: {
+            var visH = height * scale
+            var vy
+            if (root.clockSlot === 1) vy = Math.max(24, reactor.y - visH - 22)
+            else if (root.clockSlot === 2 || root.clockSlot === 3) vy = 36
+            else if (root.clockSlot === 4 || root.clockSlot === 5 || root.clockSlot === 6) vy = root.height - 36 - visH
+            else vy = root.anyCenterVisible ? (reactor.y + reactor.height + (root.compact ? 16 : 24)) : (root.height - visH) / 2
+            return vy - height * (1 - scale) / 2 + root.height * (root.clockOffsetY / 100.0)
+        }
         spacing: 8
         opacity: root.hudAlpha
 

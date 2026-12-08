@@ -46,8 +46,17 @@
   "wallpaper": {
     "os_brand_override": "Kubuntu",
     "custom_logo_path": "",
+    "show_core_aura": true,
     "left_margin_px": 215,
-    "right_margin_px": 62
+    "right_margin_px": 62,
+    "center_slot": 0,
+    "wing1_slot": 0,
+    "wing2_slot": 1,
+    "clock_slot": 0,
+    "ring1_metric": 0,
+    "ring2_metric": 1,
+    "ring3_metric": 2,
+    "cpu_core_bars_count": 8
   },
   "desktop": {
     "aurorae_left_buttons": "XIA",

@@ -803,12 +803,26 @@ def build_wallpaper(cfg: dict, root: str) -> None:
     xml_path = os.path.join(root, "Crimson-Nexus-Wallpaper", "contents", "config", "main.xml")
     w = cfg["wallpaper"]
     c = cfg["colors"]
+    custom_logo = w.get("custom_logo_path", "").strip()
+    logo_style = 3 if custom_logo else int(w.get("logo_style", 0))
     updates = {
         "osBrandOverride": w["os_brand_override"],
-        "customLogoPath": w["custom_logo_path"],
+        "customLogoPath": custom_logo,
+        "logoStyle": str(logo_style),
+        "showCoreAura": "true" if w.get("show_core_aura", True) else "false",
         "leftMarginPx": str(int(w["left_margin_px"])),
         "rightMarginPx": str(int(w["right_margin_px"])),
+        "centerSlot": str(int(w.get("center_slot", 0))),
+        "wing1Slot": str(int(w.get("wing1_slot", 0))),
+        "wing2Slot": str(int(w.get("wing2_slot", 1))),
+        "clockSlot": str(int(w.get("clock_slot", 0))),
+        "ring1Metric": str(int(w.get("ring1_metric", 0))),
+        "ring2Metric": str(int(w.get("ring2_metric", 1))),
+        "ring3Metric": str(int(w.get("ring3_metric", 2))),
+        "cpuCoreBarsCount": str(int(w.get("cpu_core_bars_count", 8))),
         "accentColor": c["accent"],
+        "textPrimaryColor": c["text_primary"],
+        "textSecondaryColor": c["text_secondary"],
     }
     raw = open(xml_path, encoding="utf-8").read()
     for key, val in updates.items():
