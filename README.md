@@ -15,7 +15,7 @@
 
 | Module | Description | Config Entry |
 | :--- | :--- | :--- |
-| `Crimson-Nexus-Global` | Look-and-Feel package & animated KSplash screen | `contents/splash/SplashConfig.qml` |
+| `Crimson-Nexus-Global` | Look-and-Feel package, KSplash & Floating Top Bar + Dock layout | `contents/splash/SplashConfig.qml`, `contents/layouts/` |
 | `Crimson-Nexus-SDDM` | Kinetic SDDM login theme (Qt 6 / Theme-API 2.0) | `theme.conf` |
 | `Crimson-Nexus-Boot-Splash` | Plymouth boot splash & LUKS2 passphrase prompt | `boot-splash.conf` |
 | `Crimson-Nexus-Wallpaper` | Hardware-integrated live telemetry Plasma 6 wallpaper | `contents/config/main.xml`, `contents/ui/config.qml` |
@@ -29,6 +29,14 @@
 
 - **Desktop runtime**: KDE Plasma 6 (`kpackagetool6`, `plasma-apply-*`, `kwriteconfig6`, `qdbus6`), Qt 6
 - **Rebuilding / customization (`scripts/configure.py`)**: Python 3, `PyQt6`, `Pillow`, plus optional `xcursorgen` (cursors) and `qrencode` (QR SVG/PNG regeneration)
+
+## Desktop & Window Layout
+
+When selecting **Crimson Nexus** in **System Settings → Global Theme** with **Desktop and window layout** checked, Plasma applies:
+
+- **Floating Top Bar** (`34px`, centered, auto-hide, fit-content): Application Launcher (`Kickoff`), Global Menu (`AppMenu`), Centered Digital Clock, and System Tray.
+- **Floating Bottom Dock** (`56px`, centered, auto-hide, translucent, fit-content): Icon-Only Task Manager (`Konsole`, `Dolphin`, default Browser, `System Settings`).
+- **Window Controls**: Left-aligned `Close · Minimize · Maximize` (`ButtonsOnLeft=XIA`) defined in `Crimson-Nexus-Global/contents/defaults`.
 
 ## Installation
 

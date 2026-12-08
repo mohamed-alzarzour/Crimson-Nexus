@@ -983,14 +983,29 @@ def build_global(cfg: dict, root: str) -> None:
     logo = Image.open(emblem_src).convert("RGBA").resize((190, 190), Image.Resampling.LANCZOS)
     bg.alpha_composite(logo, (cx - 95, cy - 95))
 
-    wx, wy, ww, wh = 280, 130, 720, 440
+    # Floating Top Bar (Kickoff, Global Menu, Clock, System Tray)
+    tb_w, tb_h = 590, 32
+    tb_x, tb_y = (W - tb_w) // 2, 12
+    draw.rounded_rectangle([tb_x - 3, tb_y - 2, tb_x + tb_w + 3, tb_y + tb_h + 5], radius=12, fill=(0, 0, 0, 110))
+    draw.rounded_rectangle([tb_x, tb_y, tb_x + tb_w, tb_y + tb_h], radius=10, fill=(14, 9, 12, 236), outline=acc_rgba + (155,), width=1)
+    bg.alpha_composite(logo.resize((20, 20), Image.Resampling.LANCZOS), (tb_x + 12, tb_y + 6))
+    f_bar = _find_font(False)
+    draw.text((tb_x + 56, tb_y + 9), "File   Edit   View", font=f_bar, fill=_rgb_tuple(c["text_secondary"]) + (220,))
+    draw.text((tb_x + 266, tb_y + 9), "05:50 AM", font=f_bar, fill=_rgb_tuple(c["text_primary"]) + (248,))
+    for ti in range(4):
+        tx = tb_x + tb_w - 76 + ti * 16
+        draw.ellipse([tx, tb_y + 12, tx + 7, tb_y + 19], fill=acc_rgba + (210,) if ti % 2 == 0 else soft_rgba + (190,))
+
+    # Active Window
+    wx, wy, ww, wh = 260, 126, 760, 446
     draw.rounded_rectangle([wx - 4, wy - 4, wx + ww + 4, wy + wh + 6], radius=14, fill=(0, 0, 0, 120))
     draw.rounded_rectangle([wx, wy, wx + ww, wy + wh], radius=10, fill=(14, 9, 12, 248), outline=acc_rgba + (210,), width=2)
-    draw.rounded_rectangle([wx + 160, wy + 44, wx + ww - 8, wy + wh - 8], radius=6, fill=(11, 7, 9, 255))
-    draw.ellipse([wx + 16, wy + 12, wx + 29, wy + 25], fill=acc_rgba + (255,))
-    draw.ellipse([wx + 37, wy + 12, wx + 50, wy + 25], fill=(244, 238, 240, 255))
-    draw.ellipse([wx + 58, wy + 12, wx + 71, wy + 25], fill=(122, 86, 97, 255))
-    draw.rounded_rectangle([wx + 12, wy + 52, wx + 148, wy + 78], radius=5, fill=_rgb_tuple(c["selection_bg"]) + (220,))
+    draw.rounded_rectangle([wx + 165, wy + 44, wx + ww - 8, wy + wh - 8], radius=6, fill=(11, 7, 9, 255))
+    draw.ellipse([wx + 16, wy + 13, wx + 28, wy + 25], fill=acc_rgba + (255,))
+    draw.ellipse([wx + 36, wy + 13, wx + 48, wy + 25], fill=(244, 238, 240, 255))
+    draw.ellipse([wx + 56, wy + 13, wx + 68, wy + 25], fill=(122, 86, 97, 255))
+    draw.rounded_rectangle([wx + 12, wy + 54, wx + 152, wy + 80], radius=5, fill=_rgb_tuple(c["selection_bg"]) + (220,))
+    draw.rounded_rectangle([wx + ww - 16, wy + 68, wx + ww - 12, wy + 204], radius=2, fill=acc_rgba + (190,))
 
     icons_dir = os.path.join(root, "Crimson-Nexus-Icons", "places", "scalable")
     for idx, fn in enumerate(["folder-home.svg", "folder-desktop.svg", "folder-documents.svg", "folder-downloads.svg", "folder-pictures.svg", "folder-development.svg"]):
@@ -998,7 +1013,7 @@ def build_global(cfg: dict, root: str) -> None:
         with tempfile.NamedTemporaryFile(suffix=".png") as tf:
             qim.save(tf.name)
             fim = Image.open(tf.name).convert("RGBA").resize((68, 68), Image.Resampling.LANCZOS)
-            bg.alpha_composite(fim, (wx + 210 + (idx % 3) * 160, wy + 84 + (idx // 3) * 130))
+            bg.alpha_composite(fim, (wx + 225 + (idx % 3) * 165, wy + 96 + (idx // 3) * 136))
 
     cfile = os.path.join(root, "Crimson-Nexus-Cursors", "cursors", "default")
     if os.path.isfile(cfile):
@@ -1010,12 +1025,23 @@ def build_global(cfg: dict, root: str) -> None:
                 _, _, _, _, cw, ch, _, _, _ = struct.unpack_from("<9I", cdata, pos)
                 if cw == 48:
                     cim = Image.frombytes("RGBA", (cw, ch), cdata[pos + 36:pos + 36 + cw * ch * 4], "raw", "BGRA")
-                    bg.alpha_composite(cim, (wx + 420, wy + 160))
+                    bg.alpha_composite(cim, (wx + 465, wy + 178))
                     break
 
-    draw.rounded_rectangle([12, H - 52, W - 12, H - 8], radius=8, fill=(12, 7, 10, 236), outline=acc_rgba + (130,), width=1)
-    bg.alpha_composite(logo.resize((28, 28), Image.Resampling.LANCZOS), (24, H - 44))
-    draw.rounded_rectangle([68, H - 42, 210, H - 18], radius=4, fill=(32, 16, 22, 240))
-    draw.line([(68, H - 18), (210, H - 18)], fill=acc_rgba + (255,), width=2)
+    # Centered Floating Bottom Dock
+    dk_w, dk_h = 264, 52
+    dk_x, dk_y = (W - dk_w) // 2, H - dk_h - 12
+    draw.rounded_rectangle([dk_x - 4, dk_y - 3, dk_x + dk_w + 4, dk_y + dk_h + 6], radius=16, fill=(0, 0, 0, 120))
+    draw.rounded_rectangle([dk_x, dk_y, dk_x + dk_w, dk_y + dk_h], radius=14, fill=(14, 9, 12, 238), outline=acc_rgba + (165,), width=1)
+    for di, fn in enumerate(["folder-development.svg", "folder-home.svg", "folder-network.svg", "computer.svg"]):
+        qim = QImage(os.path.join(icons_dir, fn))
+        with tempfile.NamedTemporaryFile(suffix=".png") as tf:
+            qim.save(tf.name)
+            fim = Image.open(tf.name).convert("RGBA").resize((32, 32), Image.Resampling.LANCZOS)
+            ix = dk_x + 28 + di * 58
+            bg.alpha_composite(fim, (ix, dk_y + 10))
+            if di == 1:
+                draw.line([(ix + 6, dk_y + dk_h - 4), (ix + 26, dk_y + dk_h - 4)], fill=acc_rgba + (245,), width=2)
+
     bg.convert("RGB").save(os.path.join(out_prev, "fullscreenpreview.jpg"), "JPEG", quality=92)
     bg.resize((400, 225), Image.Resampling.LANCZOS).save(os.path.join(out_prev, "preview.png"), "PNG")
